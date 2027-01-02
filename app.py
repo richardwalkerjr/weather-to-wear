@@ -116,7 +116,7 @@ def main():
     )
 
     trip = json.loads(ask_model(action_prompt, question, TRIP_SCHEMA))
-    print(trip)  # check what the model extracted
+    #print(trip)  # check what the model extracted
 
     city = trip["city"] or input("Which city? ")
     state = trip["state"] or input("Which state? ")
@@ -129,7 +129,7 @@ def main():
     weather = get_weather(
         location["latitude"], location["longitude"], trip["start_date"], trip["end_date"]
     )
-    print(weather)
+    #print(weather)
     daily = weather["daily"]
 
     forecast = ""
