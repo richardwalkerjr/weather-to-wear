@@ -3,7 +3,7 @@ import json
 from datetime import date
 from ollama import chat
 
-#OLLAMA VARIABLES
+#AGENT VARIABLES
 MODEL = "openchat:7b"
 MODEL_URL = "http://localhost:11434/api/chat"
 
@@ -58,6 +58,9 @@ TRIP_SCHEMA = {
     "required": ["city", "state", "start_date", "end_date"],
 }
 
+# OUTPUT_SCHEMA = {}
+
+
 def get_location(city, state):
     '''Get location (city, state) from the provided prompt and acquire the geolocation'''
     params = {"name": f"{city}, {state}", "count": "5", "format": "json", "language": "en"}
@@ -90,6 +93,8 @@ def get_weather(latitude, longitude, start_date, end_date):
     data = response.json()
     return data
 
+TOOLS = { "get_location": get_location, "get_weather": get_weather}
+
 def ask_model(system_prompt, user_prompt, schema=None) :
     messages = [
         {"role": "system", "content": system_prompt},
@@ -107,6 +112,7 @@ def main():
         "Use full state names and YYYY-MM-DD dates. If no dates are given, use today. "
         "If the city or state is not mentioned, use an empty string. Do not guess."
         "If end_date extends past last day of calendar year, increase the year by +1"
+        "Use OUTPUT_SCHEMA as the format to formulate your responses"
     )
 
     trip = json.loads(ask_model(action_prompt, question, TRIP_SCHEMA))
@@ -134,7 +140,12 @@ def main():
         forecast += f"{day}: high {high}°F, low {low}°F, {WMO_CODES.get(str(code), 'Unknown')}\n"
 
     print(ask_model(
-        "You recommend what to wear based on the forecast and the user's plans. Be brief.",
+        "You recommend what to wear based on the forecast and the user's plans. Be brief."
+        "Use the following format:"
+        "start date - end date            [temp:] temperature     [cond:] weather code     feels like/n"
+        "/n"
+        "Recommendation /n"
+        "Your recommendation of what the individual should wear for the days listed above",
         f"{question}\n\nForecast for {city}, {state}:\n{forecast}",
     ))
 
